@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku estremo</title>
+<meta name="claude:search" content="Un gioco di sudoku con soli schemi molto difficili: Master, Estremo e Diabolico. Si gioca toccando le caselle, con note, colori per seguire le catene, sfida del giorno e aiuti che spiegano la tecnica logica. Grafica chiara e azzurra da app per telefono.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#10151d);--card:light-dark(#fff,#1a212c);--ink:light-dark(#24364f,#e6ecf5);--mute:light-dark(#5f6e84,#9aa8bc);--blu:light-dark(#1f6fd6,#6fb1ff);--pieno:light-dark(#1f6fd6,#2a72cf);--line:light-dark(#d4dce7,#2f3a49);--forte:light-dark(#3a4b63,#8494ab);--pari:light-dark(#e2ebf3,#202b3a);--uguale:light-dark(#c2dbfa,#2b4a72);--sel:light-dark(#b0dcff,#37639a);--zona:light-dark(#fff1cc,#4a3e1c);--ros:light-dark(#c9253a,#ff8593);--ver:light-dark(#0b7a4b,#5fd6a0);--ara:light-dark(#b85a00,#ffb05c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,Roboto,"Segoe UI",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+h1,h2,p{margin:0}
+h1{font-size:32px;line-height:1.05;text-align:center;letter-spacing:-.02em}
+h2{font-size:22px}
+main{max-width:560px;margin:0 auto;padding:24px 16px 96px}
+.pill{display:block;width:100%;min-height:54px;border-radius:27px;background:var(--pieno);color:#fff;font-weight:600;font-size:18px;padding:6px 20px}
+.pill small{display:block;font-weight:400;font-size:14px}
+.pill.chiaro{background:var(--card);color:var(--blu);box-shadow:0 2px 8px #1b3a6622}
+/* Principale */
+.carte{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:26px -16px 0;padding:0 16px 14px;scrollbar-width:none}
+.carte button{position:relative;flex:0 0 46%;min-width:176px;height:252px;border-radius:18px;overflow:hidden;scroll-snap-align:center;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 12px 18px;box-shadow:0 6px 14px #1b3a6633}
+.carte svg{position:absolute;inset:0;width:100%;height:100%}
+.carte span{position:relative}
+.carte b{position:relative;font-size:19px;line-height:1.2;margin-bottom:12px}
+.carte i{position:relative;font-style:normal;font-weight:600;background:#fff;color:#1a4f96;border-radius:20px;padding:7px 24px}
+.record{text-align:center;margin:30px 0;color:var(--mute)}
+.record strong{display:block;font-size:40px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.pila{display:grid;gap:12px;max-width:380px;margin:0 auto}
+#tab{position:fixed;inset:auto 0 0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#tab a{flex:0 1 190px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;color:var(--mute);text-decoration:none}
+#tab a[aria-current=page]{color:var(--blu);font-weight:600}
+svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Sfide */
+.mese{display:flex;align-items:center;justify-content:space-between;margin:24px 0 10px}
+.tondo{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--blu)}
+.tondo:disabled{opacity:.3}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+#cal span{color:var(--mute);font-size:14px;padding:6px 0}
+#cal button{aspect-ratio:1;border-radius:50%}
+#cal button:disabled{opacity:.35}
+#cal .oggi{box-shadow:inset 0 0 0 2px var(--blu)}
+#cal .meta{background:var(--uguale)}
+#cal .ok{background:var(--pieno);color:#fff;font-weight:600}
+/* Io */
+.righe{background:var(--card);border-radius:18px;padding:4px 18px;margin:22px 0}
+.righe>*{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:62px;border-bottom:1px solid var(--line)}
+.righe>*:last-child{border:0}
+.righe small{display:block;color:var(--mute);font-size:14px}
+.righe b{font-size:20px;font-variant-numeric:tabular-nums}
+.righe input{appearance:none;flex:none;margin:0;width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;cursor:pointer}
+.righe input::before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+.righe input:checked{background:var(--pieno)}.righe input:checked::before{left:25px}
+.righe input:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+/* Gioco */
+#gioco{padding:6px 8px 20px;max-width:500px}
+.barra{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}
+.barra b{font-size:19px}
+.info{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 4px 12px;color:var(--mute);font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+.info b{display:block;font-size:16px;font-weight:600}
+.info .tondo{background:var(--pari)}
+#campo{position:relative;border:2px solid var(--forte);background:var(--card);aspect-ratio:1;border-radius:4px;overflow:hidden}
+#g{display:grid;grid-template:repeat(9,minmax(0,1fr))/repeat(9,minmax(0,1fr));height:100%}
+#g button{position:relative;border:solid var(--line);border-width:0 1px 1px 0;font-size:clamp(22px,6.6vw,33px);line-height:1;display:grid;place-items:center;color:var(--blu)}
+#g button:nth-child(3n):not(:nth-child(9n)){border-right:2px solid var(--forte)}
+#g button:nth-child(9n){border-right:0}
+#g button:nth-child(n+19):nth-child(-n+27),#g button:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--forte)}
+#g button:nth-child(n+73){border-bottom:0}
+#g button:focus-visible{outline-offset:-3px}
+#g .dato{color:light-dark(#000,#fff)}
+#g .pari{background:var(--pari)}#g .uguale{background:var(--uguale)}#g .zona{background:var(--zona)}#g .sel{background:var(--sel)}
+#g .err{color:var(--ros)}
+.n{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);font-size:clamp(10px,2.9vw,14px);color:var(--mute)}
+.n s{text-decoration:none;display:grid;place-items:center;border-radius:4px}
+.n .f{color:var(--blu);font-weight:800}
+.n .c1{background:#1f8a5b;color:#fff;font-weight:700}.n .c2{background:#c2410c;color:#fff;font-weight:700}
+.n .si{box-shadow:inset 0 0 0 1.5px var(--ver);color:var(--ver);font-weight:800}
+.n .no{background:var(--ros);color:var(--card);font-weight:800}
+#linee{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#linee path{fill:none;stroke:var(--ver);stroke-width:.55;stroke-linecap:round}
+#linee .d{stroke:var(--ara);stroke-dasharray:1.2 1}
+#velo{position:absolute;inset:0;background:var(--card);display:grid;place-items:center;font-weight:600;font-size:20px;color:var(--blu);width:100%}
+#arnesi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 12px}
+#arnesi button{position:relative;min-height:64px;font-size:15px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px}
+#arnesi svg{width:30px;height:30px}
+#arnesi i{position:absolute;top:0;left:54%;background:var(--line);color:var(--ink);font-style:normal;font-weight:700;font-size:13px;line-height:22px;border-radius:11px;padding:0 9px}
+#arnesi [aria-pressed=true] i{background:var(--pieno);color:#fff}
+#extra{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#extra button{min-height:44px;border-radius:22px;background:var(--card);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line);font-size:15px}
+#extra [aria-pressed=true]{background:var(--pieno);color:#fff}
+#arnesi button:disabled{opacity:.4}
+#num{display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
+#num button{min-height:62px;font-size:32px;line-height:1;color:var(--blu);border-radius:12px}
+#num small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+#num button:disabled{visibility:hidden}
+#aiuto{background:var(--card);border-radius:18px;padding:16px;margin-top:10px;box-shadow:0 2px 10px #1b3a6622}
+#aiuto p{margin:6px 0 14px;overflow-wrap:break-word}
+#aiuto div{display:flex;gap:10px}
+#aiuto .pill{min-height:46px;font-size:16px;padding:4px 12px}
+#aiuto .chiaro{box-shadow:inset 0 0 0 1px var(--line)}
+/* Foglio dal basso */
+dialog{width:calc(100% - 32px);max-width:440px;margin:auto auto 28px;padding:6px 18px;border:0;border-radius:28px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}
+#livelli button{display:block;width:100%;min-height:78px;color:var(--blu);font-size:22px;border-bottom:1px solid var(--line)}
+#livelli button:last-of-type{border:0}
+#livelli small,#livelli p{display:block;color:var(--mute);font-size:14px;text-align:center}
+#livelli p{padding:10px 0;color:var(--ros)}
+#vinto{text-align:center;padding:26px 22px}
+#vinto strong{display:block;font-size:44px;font-variant-numeric:tabular-nums}
+#vinto p{color:var(--mute);margin-bottom:20px}
+#vinto .pill{margin-top:10px}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
+@media(min-width:561px){#gioco{padding-top:16px}}
+</style>
+</head>
+<body>
+<main id="casa">
+  <h1>Sudoku estremo</h1>
+  <div class="carte">
+    <button id="c-giorno"><svg viewBox="0 0 180 252" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#f7a440"/><stop offset="1" stop-color="#b8400a"/></linearGradient></defs><path fill="url(#a)" d="M0 0h180v252H0z"/><circle cx="90" cy="86" r="50" fill="#ffc861" opacity=".5"/><path d="M0 128q46-34 92-8t88-14v146H0z" fill="#a8380a" opacity=".55"/><rect x="58" y="48" width="64" height="66" rx="9" fill="#fff"/><path d="M58 57a9 9 0 0 1 9-9h46a9 9 0 0 1 9 9v9H58z" fill="#d6402b"/><path d="M74 42v12M106 42v12" stroke="#7c2208" stroke-width="5" stroke-linecap="round"/><text id="gg" x="90" y="102" text-anchor="middle" font-size="31" font-weight="700" fill="#24364f"></text></svg><span>Oggi</span><b>Sfida del giorno</b><i id="t-giorno">Gioca</i></button>
+    <button data-liv="estremo"><svg viewBox="0 0 180 252" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="#6fcdf5"/><stop offset="1" stop-color="#1670c4"/></linearGradient></defs><path fill="url(#b)" d="M0 0h180v252H0z"/><circle cx="140" cy="40" r="17" fill="#fff3c4"/><path d="M-10 160 40 88l28 34 40-20 82 70v90H-10z" fill="#4a9ddd"/><path d="M12 180 90 54l78 126z" fill="#1d5a9e"/><path d="M90 54l78 126H98z" fill="#154681"/><path d="M90 54 67 91l12-4 9 9 10-8 14 4z" fill="#fff"/><path d="M90 54V26" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M91 26l24 8-24 9z" fill="#ff5a4f"/><path d="M0 172q50-22 95-4t85-6v90H0z" fill="#0f4c92"/></svg><span>Sbloccato</span><b>Estremo</b><i>Gioca</i></button>
+    <button data-liv="diabolico"><svg viewBox="0 0 180 252" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="c" x2="0" y2="1"><stop stop-color="#5b2a6e"/><stop offset="1" stop-color="#a3203f"/></linearGradient></defs><path fill="url(#c)" d="M0 0h180v252H0z"/><circle cx="90" cy="62" r="40" fill="#ff7a3d" opacity=".35"/><path d="M90 78Q70 46 84 24q4 14 14 8-2 14 10 18 0 16-18 28z" fill="#ffb03a"/><path d="M8 180 68 76q22 9 44 0l60 104z" fill="#3b1530"/><path d="M112 76l60 104H104z" fill="#280d22"/><path d="M68 76q22 9 44 0l5 9q-9 4-8 20t-9 12-5 26-11-6 1-30-12-8-10-14z" fill="#ff6a2b"/><path d="M0 172q50-20 95-3t85-7v90H0z" fill="#6d1431"/></svg><span>Oltre l'estremo</span><b>Diabolico</b><i>Gioca</i></button>
+  </div>
+  <div class="record"><span id="r-et"></span><strong id="r-t"></strong></div>
+  <div class="pila"><button class="pill" id="continua">Continua partita<small id="cont-s"></small></button><button class="pill" id="nuova">Nuova partita</button></div>
+</main>
+<main id="sfide" hidden>
+  <h1>Sfide giornaliere</h1>
+  <div class="mese"><button class="tondo" id="m-" aria-label="Mese precedente"><svg class="ic"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mm"></h2><button class="tondo" id="m+" aria-label="Mese successivo"><svg class="ic"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div id="cal"></div>
+  <p class="record">Uno schema estremo al giorno. Tocca una data per giocarla.</p>
+</main>
+<main id="io" hidden>
+  <h1>Io</h1>
+  <div class="righe" id="stat"></div>
+  <div class="righe"><label for="segnala"><span>Segnala gli errori<small>Le cifre sbagliate diventano rosse e vengono contate</small></span><input type="checkbox" id="segnala"></label></div>
+</main>
+<main id="gioco" hidden>
+  <div class="barra"><button class="tondo" id="indietro" aria-label="Torna alla pagina principale"><svg class="ic"><path d="M15 5l-7 7 7 7"/></svg></button><b id="g-tit"></b><a class="tondo" href="#io" aria-label="Impostazioni e statistiche"><svg class="ic"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300L7 7M17 17l1.700 1.700M18.700 5.300L17 7M7 17l-1.700 1.700"/></svg></a></div>
+  <div class="info"><span>Record<b id="g-rec"></b></span><span>Difficoltà<b id="g-liv"></b></span><span>Errori<b id="g-err"></b></span><span>Tempo<b id="g-t"></b></span><button class="tondo" id="pausa" aria-label="Pausa"><svg class="ic"><path d="M9 6v12M15 6v12"/></svg></button></div>
+  <div id="campo"><div id="g"></div><svg id="linee" viewBox="0 0 90 90" aria-hidden="true"></svg><button id="velo" hidden>In pausa. Tocca per riprendere</button></div>
+  <section id="aiuto" aria-live="polite" hidden><b id="a-tit"></b><p id="a-txt"></p><div><button class="pill chiaro" id="a-no">Chiudi</button><button class="pill" id="a-si"></button></div></section>
+  <div id="comandi"><div id="arnesi">
+    <button id="annulla"><svg class="ic"><path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10"/></svg>Annulla</button>
+    <button id="cancella"><svg class="ic"><path d="M4 15l9-10 7 6-8 9H8zM9 10l7 6"/></svg>Cancella</button>
+    <button id="note" aria-pressed="false"><svg class="ic"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>Note<i id="on">OFF</i></button>
+    <button id="chiedi"><svg class="ic"><path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0l-1 2H9z"/></svg>Suggerim.</button>
+  </div><div id="num"></div><div id="extra"><button id="riempi">Riempi tutte le note</button><button id="colora" aria-pressed="false">Colora le note</button></div></div>
+</main>
+<nav id="tab" aria-label="Sezioni">
+  <a href="#casa"><svg class="ic"><path d="M4 11l8-7 8 7v9H4z"/></svg>Principale</a>
+  <a href="#sfide"><svg class="ic"><path d="M4 6h16v14H4zM4 11h16M8 3v4M16 3v4"/></svg>Sfide giornaliere</a>
+  <a href="#io"><svg class="ic"><circle cx="12" cy="8" r="4"/><path d="M4 21q1-7 8-7t8 7"/></svg>Io</a>
+</nav>
+<dialog id="livelli" aria-label="Scegli il livello">
+  <button data-liv="master">Master<small>Una o più catene logiche</small></button>
+  <button data-liv="estremo">Estremo<small>Almeno quattro catene</small></button>
+  <button data-liv="diabolico">Diabolico<small>Le catene semplici non bastano</small></button>
+  <p id="avviso">Sostituirà la partita in corso.</p>
+</dialog>
+<dialog id="vinto"><h2 id="v-tit"></h2><strong id="v-t"></strong><p id="v-p"></p><button class="pill" id="v-altra">Nuova partita</button><button class="pill chiaro" id="v-casa">Pagina principale</button></dialog>
+<script src="sudoku-motore.js"></script>
+<script src="sudoku-schemi.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),M=Motore,NOME={master:'Master',estremo:'Estremo',diabolico:'Diabolico'},CHIAVE='sudoku-estremo';
+let S={partite:{},cor:null,stat:{},giorni:{},segnala:true};
+let P=null,sel=40,modo='',pausa=false,A=null,mese=new Date();
+const salva=()=>{try{localStorage.setItem(CHIAVE,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>S)};
+const due=n=>String(n).padStart(2,'0');
+const tempo=s=>(s>=3600?(s/3600|0)+':'+due((s/60|0)%60):due(s/60|0))+':'+due(s%60);
+const iso=d=>d.getFullYear()+'-'+due(d.getMonth()+1)+'-'+due(d.getDate());
+const dataLunga=g=>{const[y,m,d]=g.split('-');return new Date(+y,m-1,+d).toLocaleDateString('it-IT',{day:'numeric',month:'long'})};
+
+// Rimescola uno schema (cifre, righe, colonne, trasposizione): la difficoltà non cambia.
+function seme(t){let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let x=Math.imul(h^h>>>15,1|h);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+function varia(str,r){
+  const mix=a=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+  const linee=()=>mix([0,1,2]).flatMap(b=>mix([0,1,2]).map(i=>b*3+i));
+  const D=[0,...mix([1,2,3,4,5,6,7,8,9])],R=linee(),C=linee(),t=r()<.5;
+  return Array.from({length:81},(_,i)=>{const a=R[i/9|0],b=C[i%9];return D[+str[t?b*9+a:a*9+b]]});
+}
+function crea(liv,giorno){
+  const r=giorno?seme(giorno):Math.random,b=SCHEMI[liv],ini=varia(b[r()*b.length|0],r),k=giorno||'libera';
+  S.partite[k]={liv,giorno:giorno||null,ini,sol:M.risolvi(ini,1).sol,v:ini.slice(),k:Array(81).fill(0),col:{},storia:[],err:0,aiuti:0,sec:0};
+  apri(k);
+}
+function apri(k){S.cor=k;P=S.partite[k];sel=Math.max(0,P.v.indexOf(0));modo='';pausa=false;A=null;salva();if(location.hash==='#gioco')mostra();else location.hash='gioco'}
+const giocaGiorno=g=>S.partite[g]?apri(g):crea('estremo',g);
+
+function mostra(){
+  let h=location.hash.slice(1);if(!['sfide','io','gioco'].includes(h)||h==='gioco'&&!P)h='casa';
+  for(const x of['casa','sfide','io','gioco'])$(x).hidden=x!==h;
+  $('tab').hidden=h==='gioco';
+  document.querySelectorAll('#tab a').forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  ({casa:disCasa,sfide:disCal,io:disIo,gioco:disegna})[h]();
+}
+function disCasa(){
+  const o=iso(new Date());$('gg').textContent=new Date().getDate();$('t-giorno').textContent=S.giorni[o]!=null?'Rigioca':S.partite[o]?'Continua':'Gioca';
+  const b=S.stat.estremo?.best;$('r-et').textContent=b!=null?'Miglior tempo a livello Estremo':'Il primo schema ti aspetta';$('r-t').textContent=b!=null?tempo(b):'--:--';
+  const p=S.partite[S.cor];$('continua').hidden=!p;$('nuova').classList.toggle('chiaro',!!p);
+  if(p)$('cont-s').textContent=(p.giorno?'Sfida del '+dataLunga(p.giorno):NOME[p.liv])+' · '+tempo(p.sec);
+}
+function disCal(){
+  const y=mese.getFullYear(),m=mese.getMonth(),oggi=iso(new Date());
+  $('mm').textContent=mese.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+  $('m+').disabled=iso(new Date(y,m+1,1))>oggi;
+  let h=['lu','ma','me','gi','ve','sa','do'].map(x=>`<span>${x}</span>`).join('')+'<i></i>'.repeat((new Date(y,m,1).getDay()+6)%7);
+  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const g=iso(new Date(y,m,d)),f=S.giorni[g]!=null;
+    h+=`<button data-g="${g}" class="${f?'ok':S.partite[g]?'meta':''} ${g===oggi?'oggi':''}" ${g>oggi?'disabled':''} aria-label="${dataLunga(g)}${f?', completata':''}">${d}</button>`}
+  $('cal').innerHTML=h;
+}
+function disIo(){
+  $('stat').innerHTML=Object.keys(NOME).map(l=>{const s=S.stat[l];return`<div><span>${NOME[l]}<small>${s?s.n===1?'1 schema risolto':s.n+' schemi risolti':'Ancora nessuno schema risolto'}</small></span><b>${s?.best!=null?tempo(s.best):'--:--'}</b></div>`}).join('')+`<div><span>Sfide giornaliere<small>Completate</small></span><b>${Object.keys(S.giorni).length}</b></div>`;
+  $('segnala').checked=S.segnala;
+}
+for(let c=0;c<81;c++){const b=document.createElement('button');b.dataset.c=c;$('g').append(b)}
+$('num').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}<small></small></button>`).join('');
+
+function disegna(){
+  if(!P)return;
+  const bt=S.stat[P.liv]?.best;
+  $('g-tit').textContent=P.giorno?'Sfida del '+dataLunga(P.giorno):'Sudoku';$('g-liv').textContent=NOME[P.liv];
+  $('g-rec').textContent=bt!=null?tempo(bt):'--:--';$('g-err').textContent=S.segnala?P.err:'--';$('g-t').textContent=tempo(P.sec);
+  const x=P.v[sel],h=A&&A.fase?A:null,zona=A?new Set(A.p.zona):null;
+  const si=new Set(h?h.p.segni.concat(h.p.metti).map(a=>a.join()):[]),no=new Set(h?h.p.togli.map(a=>a.join()):[]);
+  const imp=h?candidatiOra():null;
+  [...$('g').children].forEach((b,c)=>{
+    const v=P.v[c],conf=v&&M.pari[c].some(p=>P.v[p]===v),sb=v&&!P.ini[c]&&(conf||S.segnala&&v!==P.sol[c]);
+    b.className=[P.ini[c]?'dato':'',sb?'err':'',zona?(zona.has(c)?'zona':''):c===sel?'sel':x&&v===x?'uguale':M.vede(c,sel)?'pari':''].join(' ');
+    b.setAttribute('aria-label',M.nomeC(c)+(v?': '+v:': vuota'));
+    // Durante la spiegazione le caselle coinvolte mostrano i candidati anche se non hanno note.
+    const k=v?0:P.k[c]||(imp&&(zona.has(c)||h.p.togli.some(t=>t[0]===c))?imp[c]:0);
+    if(v)b.textContent=v;
+    else b.innerHTML=k?'<span class="n">'+[1,2,3,4,5,6,7,8,9].map(d=>{const q=c+','+d,o=P.col[q];return k&M.bit(d)?`<s class="${no.has(q)?'no':si.has(q)?'si':o?'c'+o:d===x?'f':''}">${d}</s>`:'<s></s>'}).join('')+'</span>':'';
+  });
+  const xy=([c,d])=>[M.col(c)*10+((d-1)%3*2+1)*10/6,M.riga(c)*10+(((d-1)/3|0)*2+1)*10/6];
+  $('linee').innerHTML=h&&h.p.catena?h.p.catena.slice(1).map((n,i)=>{const[a,b]=xy(h.p.catena[i]),[e,f]=xy(n),l=Math.hypot(e-a,f-b)||1,t=1.6/l,q=Math.min(3,l/8);
+    return`<path class="${n[2]?'':'d'}" d="M${a+(e-a)*t} ${b+(f-b)*t}Q${(a+e)/2-(f-b)/l*q} ${(b+f)/2+(e-a)/l*q} ${e-(e-a)*t} ${f-(f-b)*t}"/>`}).join(''):'';
+  [...$('num').children].forEach((b,i)=>{const r=9-P.v.filter(v=>v===i+1).length;b.disabled=r<=0;b.lastChild.textContent=r});
+  $('note').setAttribute('aria-pressed',modo==='note');$('on').textContent=modo==='note'?'ON':'OFF';$('colora').setAttribute('aria-pressed',modo==='colora');
+  $('annulla').disabled=!P.storia.length;$('velo').hidden=!pausa;
+  $('aiuto').hidden=!A;$('comandi').hidden=!!A;
+  if(A){$('a-tit').textContent=A.p.tecnica;$('a-txt').textContent=A.fase?A.p.testo:'Guarda le caselle evidenziate: riesci a trovarla da solo?';$('a-si').textContent=A.fase?A.p.bott||'Applica':'Spiega'}
+}
+const ricorda=()=>{P.storia.push(JSON.stringify([P.v,P.k,P.col]));if(P.storia.length>150)P.storia.shift()};
+function poni(c,d){P.v[c]=d;P.k[c]=0;for(const p of M.pari[c])P.k[p]&=~M.bit(d)}
+function dopo(){salva();disegna();if(P.v.every((v,c)=>v===P.sol[c]))vinci()}
+function cifra(d){
+  if(pausa||A||P.ini[sel])return;const b=M.bit(d),q=sel+','+d;
+  if(modo){if(P.v[sel])return;ricorda();
+    if(modo==='note'){P.k[sel]^=b;delete P.col[q]}
+    else{P.k[sel]|=b;const n=((P.col[q]||0)+1)%3;if(n)P.col[q]=n;else delete P.col[q]}
+  }else{ricorda();if(P.v[sel]===d)P.v[sel]=0;else{poni(sel,d);if(S.segnala&&d!==P.sol[sel])P.err++}}
+  dopo();
+}
+function cancella(){if(pausa||A||P.ini[sel]||!P.v[sel]&&!P.k[sel])return;ricorda();P.v[sel]=0;P.k[sel]=0;for(let d=1;d<10;d++)delete P.col[sel+','+d];dopo()}
+function annulla(){if(pausa||A||!P.storia.length)return;[P.v,P.k,P.col]=JSON.parse(P.storia.pop());dopo()}
+function riempi(){if(pausa||A)return;ricorda();P.k=M.candidati(P.v);P.col={};dopo()}
+const candidatiOra=()=>M.candidati(P.v).map((m,c)=>P.k[c]&m||m);
+function aiuto(){
+  if(pausa)return;
+  const vuoto={metti:[],togli:[],segni:[],zona:[]},sb=[...P.v.keys()].filter(c=>P.v[c]&&P.v[c]!==P.sol[c]);
+  if(sb.length)A={fase:1,p:{...vuoto,tecnica:'C\'è un errore',zona:sb,testo:'Le cifre evidenziate sono sbagliate. Toglile prima di proseguire.',bott:'Togli',fai(){for(const c of sb)P.v[c]=0}}};
+  else{
+    const k=candidatiOra(),man=[...k.keys()].filter(c=>!P.v[c]&&!(k[c]&M.bit(P.sol[c])));
+    if(man.length)A={fase:1,p:{...vuoto,tecnica:'Note incomplete',zona:man,testo:'Nelle caselle evidenziate manca tra le note la cifra giusta. Per un aiuto logico servono note complete.',bott:'Completa',fai(){const t=M.candidati(P.v);for(const c of man)P.k[c]=t[c]}}};
+    else{const p=M.prossimo({v:P.v.slice(),k});if(!p)return;A={fase:0,p}}
+  }
+  disegna();
+}
+$('a-si').onclick=()=>{
+  if(!A.fase){A.fase=1;P.aiuti++;salva();return disegna()}
+  const p=A.p;ricorda();
+  if(p.fai)p.fai();
+  else{if(p.togli.length){P.k=candidatiOra();for(const[c,d]of p.togli){P.k[c]&=~M.bit(d);delete P.col[c+','+d]}}for(const[c,d]of p.metti){poni(c,d);sel=c}}
+  A=null;dopo();
+};
+$('a-no').onclick=()=>{A=null;disegna()};
+function vinci(){
+  const s=S.stat[P.liv]||(S.stat[P.liv]={n:0,best:null}),rec=!P.aiuti&&(s.best==null||P.sec<s.best);
+  s.n++;if(rec)s.best=P.sec;if(P.giorno)S.giorni[P.giorno]=Math.min(P.sec,S.giorni[P.giorno]??1e9);
+  $('v-tit').textContent=rec?'Nuovo record!':'Schema risolto!';$('v-t').textContent=tempo(P.sec);
+  $('v-p').textContent=`${P.giorno?'Sfida del giorno':NOME[P.liv]} · ${P.err===1?'1 errore':P.err+' errori'} · ${P.aiuti===1?'1 aiuto':P.aiuti+' aiuti'}`+(P.aiuti?'. Il record vale solo senza aiuti.':'');
+  delete S.partite[S.cor];S.cor=null;P=null;salva();$('vinto').showModal();
+}
+function scegli(){$('avviso').hidden=!S.partite.libera;$('livelli').showModal()}
+document.querySelectorAll('[data-liv]').forEach(b=>b.onclick=()=>{
+  if(b.closest('dialog')){$('livelli').close();crea(b.dataset.liv)}
+  else if(S.partite.libera)scegli();else crea(b.dataset.liv);
+});
+$('livelli').onclick=e=>{if(e.target===$('livelli'))$('livelli').close()};
+$('nuova').onclick=scegli;$('continua').onclick=()=>apri(S.cor);
+$('c-giorno').onclick=()=>giocaGiorno(iso(new Date()));
+$('cal').onclick=e=>{const b=e.target.closest('button');if(b)giocaGiorno(b.dataset.g)};
+$('m-').onclick=()=>{mese=new Date(mese.getFullYear(),mese.getMonth()-1,1);disCal()};
+$('m+').onclick=()=>{mese=new Date(mese.getFullYear(),mese.getMonth()+1,1);disCal()};
+$('segnala').onchange=e=>{S.segnala=e.target.checked;salva()};
+$('indietro').onclick=()=>location.hash='casa';
+$('pausa').onclick=()=>{pausa=!pausa;disegna()};$('velo').onclick=()=>{pausa=false;disegna()};
+$('g').onclick=e=>{const b=e.target.closest('button');if(b&&!A){sel=+b.dataset.c;disegna()}};
+$('num').onclick=e=>{const b=e.target.closest('button');if(b)cifra(+b.dataset.d)};
+$('annulla').onclick=annulla;$('cancella').onclick=cancella;$('riempi').onclick=riempi;$('chiedi').onclick=aiuto;
+const cambia=m=>{modo=modo===m?'':m;disegna()};
+$('note').onclick=()=>cambia('note');$('colora').onclick=()=>cambia('colora');
+$('v-altra').onclick=()=>{$('vinto').close();location.hash='casa';scegli()};
+$('v-casa').onclick=()=>$('vinto').close();
+$('vinto').onclose=()=>{location.hash='casa';mostra()};
+addEventListener('keydown',e=>{
+  if($('gioco').hidden||!P||e.altKey||document.querySelector('dialog[open]'))return;
+  const f={ArrowUp:-9,ArrowDown:9,ArrowLeft:-1,ArrowRight:1}[e.key],k=e.key.toLowerCase();
+  if(f&&!A){sel=(sel+f+81)%81;disegna();$('g').children[sel].focus()}
+  else if((e.ctrlKey||e.metaKey)&&k==='z')annulla();
+  else if(e.ctrlKey||e.metaKey)return;
+  else if(/^[1-9]$/.test(k))cifra(+k);
+  else if(k==='0'||k==='backspace'||k==='delete')cancella();
+  else if(k==='n')cambia('note');else if(k==='c')cambia('colora');
+  else return;
+  e.preventDefault();
+});
+setInterval(()=>{if(P&&!$('gioco').hidden&&!pausa&&!document.hidden){P.sec++;$('g-t').textContent=tempo(P.sec);if(P.sec%5===0)salva()}},1000);
+addEventListener('pagehide',salva);
+addEventListener('hashchange',()=>{A=null;salva();mostra()});
+try{Object.assign(S,JSON.parse(localStorage.getItem(CHIAVE)||'{}'))}catch(e){}
+P=S.partite[S.cor]||null;mostra();
+}
+</script>
+</body>
+</html>
