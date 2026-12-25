@@ -10,3 +10,4 @@ Apri `index.html` in un browser. I contenuti sono in `data.js`: per aggiungere u
 
 - `sudoku-motore.js`: tecniche logiche, usate per gli aiuti e per misurare la difficoltà.
 - `sudoku-schemi.js`: gli schemi, creati con `node strumenti/genera-schemi.js [quanti per livello] [minuti massimi]`.
+- `sudoku-estremo.apk`: la stessa cosa come app Android, senza permessi né internet. Si ricrea con `strumenti/crea-apk.sh` (sorgenti in `android/`).
