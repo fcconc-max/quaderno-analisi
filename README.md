@@ -6,7 +6,7 @@ Apri `index.html` in un browser. I contenuti sono in `data.js`: per aggiungere u
 
 ## Sudoku estremo
 
-`sudoku.html` è un gioco di sudoku con soli schemi molto difficili (Master, Estremo, Diabolico), senza bisogno di internet. Avvia `./avvia.sh` e apri http://localhost:8080/sudoku.html.
+`sudoku.html` è un gioco di sudoku con soli schemi molto difficili (Master, Estremo, Leggendario), senza bisogno di internet. Avvia `./avvia.sh` e apri http://localhost:8080/sudoku.html.
 
 - `sudoku-motore.js`: tecniche logiche, usate per gli aiuti e per misurare la difficoltà.
 - `sudoku-schemi.js`: gli schemi, creati con `node strumenti/genera-schemi.js [quanti per livello] [minuti massimi]`.

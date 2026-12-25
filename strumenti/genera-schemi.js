@@ -16,17 +16,17 @@ function piena(){
   })();
   return v;
 }
-const master=[],estremo=[],diabolico=[];let prove=0;
-while((master.length<quanti||estremo.length<quanti||diabolico.length<quanti)&&Date.now()<fine){
+const master=[],estremo=[],leggendario=[];let prove=0;
+while((master.length<quanti||estremo.length<quanti||leggendario.length<quanti)&&Date.now()<fine){
   const v=piena();prove++;
   for(const c of mescola([...Array(81).keys()])){const d=v[c];v[c]=0;if(M.risolvi(v).n!==1)v[c]=d}
   const r=M.valuta(v),x={s:v.join(''),...r};
-  // Master: da 1 a 3 catene. Estremo: almeno 4 catene. Diabolico: le catene non bastano.
+  // Master: da 1 a 3 catene. Estremo: almeno 4 catene. Leggendario: le catene non bastano.
   if(r.livello===4&&r.n[4]<4&&master.length<quanti)master.push(x);
   if(r.livello===4&&r.n[4]>=4&&estremo.length<quanti)estremo.push(x);
-  if(r.livello===5&&diabolico.length<quanti)diabolico.push(x);
+  if(r.livello===5&&leggendario.length<quanti)leggendario.push(x);
 }
 const scrivi=a=>'[\n'+a.map(x=>` '${x.s}'`).join(',\n')+'\n]';
 fs.writeFileSync(path.join(__dirname,'../sudoku-schemi.js'),
-`// Generato da strumenti/genera-schemi.js: non modificare a mano.\nconst SCHEMI={\nmaster:${scrivi(master)},\nestremo:${scrivi(estremo)},\ndiabolico:${scrivi(diabolico)}\n};\nif(typeof module!=='undefined')module.exports=SCHEMI;\n`);
-console.log({prove,master:master.length,estremo:estremo.length,diabolico:diabolico.length});
+`// Generato da strumenti/genera-schemi.js: non modificare a mano.\nconst SCHEMI={\nmaster:${scrivi(master)},\nestremo:${scrivi(estremo)},\nleggendario:${scrivi(leggendario)}\n};\nif(typeof module!=='undefined')module.exports=SCHEMI;\n`);
+console.log({prove,master:master.length,estremo:estremo.length,leggendario:leggendario.length});

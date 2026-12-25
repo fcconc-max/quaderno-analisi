@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sudoku estremo</title>
-<meta name="claude:search" content="Un gioco di sudoku con soli schemi molto difficili: Master, Estremo e Diabolico. Si gioca toccando le caselle, con note, colori per seguire le catene, sfida del giorno e aiuti che spiegano la tecnica logica. Grafica chiara e azzurra da app per telefono.">
+<meta name="claude:search" content="Un gioco di sudoku con soli schemi molto difficili: Master, Estremo e Leggendario. Si gioca toccando le caselle, con note, colori per seguire le catene, sfida del giorno e aiuti che spiegano la tecnica logica. Grafica chiara e azzurra da app per telefono.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#10151d);--card:light-dark(#fff,#1a212c);--ink:light-dark(#24364f,#e6ecf5);--mute:light-dark(#5f6e84,#9aa8bc);--blu:light-dark(#1f6fd6,#6fb1ff);--pieno:light-dark(#1f6fd6,#2a72cf);--line:light-dark(#d4dce7,#2f3a49);--forte:light-dark(#3a4b63,#8494ab);--pari:light-dark(#e2ebf3,#202b3a);--uguale:light-dark(#c2dbfa,#2b4a72);--sel:light-dark(#b0dcff,#37639a);--zona:light-dark(#fff1cc,#4a3e1c);--ros:light-dark(#c9253a,#ff8593);--ver:light-dark(#0b7a4b,#5fd6a0);--ara:light-dark(#b85a00,#ffb05c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -123,7 +123,7 @@ dialog::backdrop{background:#0009}
   <div class="carte">
     <button id="c-giorno"><svg viewBox="0 0 180 252" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#f7a440"/><stop offset="1" stop-color="#b8400a"/></linearGradient></defs><path fill="url(#a)" d="M0 0h180v252H0z"/><circle cx="90" cy="86" r="50" fill="#ffc861" opacity=".5"/><path d="M0 128q46-34 92-8t88-14v146H0z" fill="#a8380a" opacity=".55"/><rect x="58" y="48" width="64" height="66" rx="9" fill="#fff"/><path d="M58 57a9 9 0 0 1 9-9h46a9 9 0 0 1 9 9v9H58z" fill="#d6402b"/><path d="M74 42v12M106 42v12" stroke="#7c2208" stroke-width="5" stroke-linecap="round"/><text id="gg" x="90" y="102" text-anchor="middle" font-size="31" font-weight="700" fill="#24364f"></text></svg><span>Oggi</span><b>Sfida del giorno</b><i id="t-giorno">Gioca</i></button>
     <button data-liv="estremo"><svg viewBox="0 0 180 252" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="#6fcdf5"/><stop offset="1" stop-color="#1670c4"/></linearGradient></defs><path fill="url(#b)" d="M0 0h180v252H0z"/><circle cx="140" cy="40" r="17" fill="#fff3c4"/><path d="M-10 160 40 88l28 34 40-20 82 70v90H-10z" fill="#4a9ddd"/><path d="M12 180 90 54l78 126z" fill="#1d5a9e"/><path d="M90 54l78 126H98z" fill="#154681"/><path d="M90 54 67 91l12-4 9 9 10-8 14 4z" fill="#fff"/><path d="M90 54V26" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M91 26l24 8-24 9z" fill="#ff5a4f"/><path d="M0 172q50-22 95-4t85-6v90H0z" fill="#0f4c92"/></svg><span>Sbloccato</span><b>Estremo</b><i>Gioca</i></button>
-    <button data-liv="diabolico"><svg viewBox="0 0 180 252" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="c" x2="0" y2="1"><stop stop-color="#5b2a6e"/><stop offset="1" stop-color="#a3203f"/></linearGradient></defs><path fill="url(#c)" d="M0 0h180v252H0z"/><circle cx="90" cy="62" r="40" fill="#ff7a3d" opacity=".35"/><path d="M90 78Q70 46 84 24q4 14 14 8-2 14 10 18 0 16-18 28z" fill="#ffb03a"/><path d="M8 180 68 76q22 9 44 0l60 104z" fill="#3b1530"/><path d="M112 76l60 104H104z" fill="#280d22"/><path d="M68 76q22 9 44 0l5 9q-9 4-8 20t-9 12-5 26-11-6 1-30-12-8-10-14z" fill="#ff6a2b"/><path d="M0 172q50-20 95-3t85-7v90H0z" fill="#6d1431"/></svg><span>Oltre l'estremo</span><b>Diabolico</b><i>Gioca</i></button>
+    <button data-liv="leggendario"><svg viewBox="0 0 180 252" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="c" x2="0" y2="1"><stop stop-color="#5b2a6e"/><stop offset="1" stop-color="#a3203f"/></linearGradient></defs><path fill="url(#c)" d="M0 0h180v252H0z"/><circle cx="90" cy="62" r="40" fill="#ff7a3d" opacity=".35"/><path d="M90 78Q70 46 84 24q4 14 14 8-2 14 10 18 0 16-18 28z" fill="#ffb03a"/><path d="M8 180 68 76q22 9 44 0l60 104z" fill="#3b1530"/><path d="M112 76l60 104H104z" fill="#280d22"/><path d="M68 76q22 9 44 0l5 9q-9 4-8 20t-9 12-5 26-11-6 1-30-12-8-10-14z" fill="#ff6a2b"/><path d="M0 172q50-20 95-3t85-7v90H0z" fill="#6d1431"/></svg><span>Oltre l'estremo</span><b>Leggendario</b><i>Gioca</i></button>
   </div>
   <div class="record"><span id="r-et"></span><strong id="r-t"></strong></div>
   <div class="pila"><button class="pill" id="continua">Continua partita<small id="cont-s"></small></button><button class="pill" id="nuova">Nuova partita</button></div>
@@ -159,7 +159,7 @@ dialog::backdrop{background:#0009}
 <dialog id="livelli" aria-label="Scegli il livello">
   <button data-liv="master">Master<small>Una o più catene logiche</small></button>
   <button data-liv="estremo">Estremo<small>Almeno quattro catene</small></button>
-  <button data-liv="diabolico">Diabolico<small>Le catene semplici non bastano</small></button>
+  <button data-liv="leggendario">Leggendario<small>Le catene semplici non bastano</small></button>
   <p id="avviso">Sostituirà la partita in corso.</p>
 </dialog>
 <dialog id="vinto"><h2 id="v-tit"></h2><strong id="v-t"></strong><p id="v-p"></p><button class="pill" id="v-altra">Nuova partita</button><button class="pill chiaro" id="v-casa">Pagina principale</button></dialog>
@@ -167,7 +167,7 @@ dialog::backdrop{background:#0009}
 <script src="sudoku-schemi.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),M=Motore,NOME={master:'Master',estremo:'Estremo',diabolico:'Diabolico'},CHIAVE='sudoku-estremo';
+const $=i=>document.getElementById(i),M=Motore,NOME={master:'Master',estremo:'Estremo',leggendario:'Leggendario'},CHIAVE='sudoku-estremo';
 let S={partite:{},cor:null,stat:{},giorni:{},segnala:true};
 let P=null,sel=40,modo='',pausa=false,A=null,mese=new Date();
 const salva=()=>{try{localStorage.setItem(CHIAVE,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>S)};
