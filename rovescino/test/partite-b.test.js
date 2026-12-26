@@ -1,0 +1,1 @@
+require('./partite.js')();

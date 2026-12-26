@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rovescino</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+:root{--W:min(100vw,60vh,520px);--c:calc(var(--W)*.172)}
+html,body{height:100%;overflow:hidden}
+body{background:#123d2b radial-gradient(circle at 50% 42%,#23694a,#123d2b 75%);color:#fff8e6;font:16px/1.4 system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{height:100%;width:var(--W);margin:auto;display:flex;flex-direction:column;padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:4px}
+header h1{font:700 20px Georgia,serif;flex:1;color:#f7cf6b}
+header button{min-height:44px;padding:0 10px;border-radius:10px;font-size:15px}
+header button:active{background:#0004}
+.avv{display:flex;justify-content:space-between;margin-top:4px}
+.g{background:#0b2a1dcc;border:2px solid transparent;border-radius:12px;padding:6px 12px;min-width:42%}
+.g.t{border-color:#f7cf6b}
+.g b{display:block;font-size:16px}.g span{font-size:14px;color:#cfe3d4}
+.g strong{float:right;font:700 24px/1 Georgia,serif;color:#f7cf6b;margin-left:10px}
+#sx{text-align:left}
+#tavolo{flex:1;position:relative;min-height:170px}
+.carta{width:var(--c);aspect-ratio:100/184;border-radius:6%/3.5%;box-shadow:0 2px 5px #0007;display:block;padding:0;flex:none;overflow:hidden;background:#fffdf5}
+.carta svg{display:block;width:100%;height:100%}
+#tavolo .carta{position:absolute;left:50%;top:50%;width:calc(var(--W)*.215);translate:-50% -50%;transition:transform .35s,opacity .35s}
+.p0{transform:translateY(22%)}.p1{transform:translate(105%,-18%) rotate(5deg)}.p2{transform:translate(-105%,-18%) rotate(-5deg)}
+.entra0{transform:translateY(150%)}.entra1{transform:translate(200%,-140%)}.entra2{transform:translate(-200%,-140%)}
+#tavolo .vince{outline:4px solid #f7cf6b}
+#tavolo .via{opacity:0}
+#msg{text-align:center;min-height:26px;font-size:16px;color:#ffe9b0}
+#io{margin:4px auto 8px;width:100%}
+#mano{display:flex;flex-direction:column;align-items:center}
+.fila{display:flex}.fila+.fila{margin-top:calc(var(--c)*-.62)}
+.fila .carta{position:relative;margin-right:calc(var(--c)*-.22);transition:translate .15s}
+.fila .carta:last-child{margin-right:0}
+.fila .no{filter:brightness(.55)}
+.fila .su{translate:0 -14px;outline:3px solid #f7cf6b}
+#velo{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:14px}
+#velo.on{display:flex}
+#box{background:#fff8e6;color:#2a2118;border-radius:16px;padding:20px;width:100%;max-width:440px;max-height:94%;overflow:auto}
+#box h2{font:700 24px Georgia,serif;color:#a3231a;margin-bottom:8px}
+#box h3{font-size:16px;margin:14px 0 6px}
+#box p,#box li{margin:6px 0}#box ul{padding-left:20px}
+#box table{width:100%;border-collapse:collapse;margin:10px 0}
+#box td,#box th{padding:6px;text-align:right;border-bottom:1px solid #d9c9a5;font-variant-numeric:tabular-nums}
+#box td:first-child,#box th:first-child{text-align:left}
+.scelta{display:flex;gap:6px}
+.scelta button{flex:1;min-height:46px;border:1.5px solid #b9a57a;border-radius:10px}
+.scelta .on{background:#1c5a3d;color:#fff;border-color:#1c5a3d}
+.vai{display:block;width:100%;min-height:50px;margin-top:12px;border-radius:12px;background:#a3231a;color:#fff;font-weight:700}
+.vai.due{background:none;color:#a3231a;border:1.5px solid #a3231a}
+.ult{display:flex;justify-content:space-around;text-align:center;margin:12px 0}.ult .carta{width:80px;margin:0 auto 6px}
+button:focus-visible{outline:3px solid #f7cf6b}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>Rovescino</h1><button id="bUlt">Ultima</button><button id="bReg">Regole</button><button id="bNuo">Nuova</button></header>
+  <div class="avv"><div class="g" id="g2"></div><div class="g" id="g1"></div></div>
+  <div id="tavolo"></div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="g" id="io"></div>
+  <div id="mano"></div>
+</div>
+<div id="velo"><div id="box" role="dialog" aria-modal="true"></div></div>
+<script src="engine.js"></script>
+<script src="cards.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const NOMI = ['Tu', 'Destra', 'Sinistra'];
+const CHIAVE = 'rovescino1';
+let g = null, scelta = null, timer = 0, opz = { limite: 31, livello: 1 };
+const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify({ g, opz })); } catch (e) {} };
+try { const d = JSON.parse(localStorage.getItem(CHIAVE)); if (d) { g = d.g; opz = d.opz; } } catch (e) {}
+
+function carta(c, tag = 'div') {
+  const e = document.createElement(tag);
+  e.className = 'carta'; e.innerHTML = cartaSVG(c); e.setAttribute('aria-label', R.nome(c)); e.dataset.c = c;
+  if (tag === 'div') e.setAttribute('role', 'img');
+  return e;
+}
+function disegna(entra) {
+  const t = g.fase === 'gioco' && g.tavolo.length < 3 ? R.turno(g) : -1;
+  [['io', 0], ['g1', 1], ['g2', 2]].forEach(([id, p]) => {
+    $(id).className = 'g' + (t === p ? ' t' : '');
+    $(id).innerHTML = `<strong>${g.totali[p]}</strong><b>${NOMI[p]}</b><span>Prese ${g.prese[p]}${g.mazziere === p ? ' · mazziere' : ''}</span>`;
+  });
+  const tav = $('tavolo'); tav.textContent = '';
+  g.tavolo.forEach((c, i) => {
+    const p = (g.primo + i) % 3, e = carta(c);
+    e.classList.add('p' + p);
+    if (entra && i === g.tavolo.length - 1) {
+      e.classList.replace('p' + p, 'entra' + p);
+      tav.append(e); e.offsetWidth;
+      e.classList.replace('entra' + p, 'p' + p);
+    } else tav.append(e);
+  });
+  const mio = t === 0, ok = mio ? R.giocabili(g.mani[0], g.tavolo) : [];
+  const m = $('mano'); m.textContent = '';
+  const n = g.mani[0].length, meta = n > 7 ? Math.ceil(n / 2) : n;
+  [g.mani[0].slice(0, meta), g.mani[0].slice(meta)].filter(f => f.length).forEach(f => {
+    const r = document.createElement('div'); r.className = 'fila';
+    f.forEach(c => {
+      const e = carta(c, 'button');
+      if (mio && !ok.includes(c)) e.classList.add('no');
+      if (c === scelta) e.classList.add('su');
+      e.onclick = () => tocca(c);
+      r.append(e);
+    });
+    m.append(r);
+  });
+}
+function tocca(c) {
+  if (g.fase !== 'gioco' || g.tavolo.length > 2 || R.turno(g) !== 0) return;
+  if (!R.giocabili(g.mani[0], g.tavolo).includes(c)) {
+    $('msg').textContent = 'Devi rispondere a ' + R.SEMI[R.seme(g.tavolo[0])].toLowerCase();
+    return;
+  }
+  if (scelta !== c) { scelta = c; disegna(); $('msg').textContent = 'Tocca di nuovo per giocare: ' + R.nome(c); return; }
+  scelta = null; R.gioca(g, c); salva(); disegna(true); avanti();
+}
+// Un passo alla volta in base allo stato: così una partita salvata riprende da sola.
+function avanti() {
+  clearTimeout(timer);
+  if (!g) return menu();
+  if (g.fase !== 'gioco') return riepilogo();
+  if (g.tavolo.length === 3) {
+    const i = R.vincente(g.tavolo), v = (g.primo + i) % 3;
+    $('msg').textContent = v === 0 ? 'Prendi tu' : 'Prende ' + NOMI[v];
+    timer = setTimeout(() => {
+      $('tavolo').children[i].classList.add('vince');
+      timer = setTimeout(() => {
+        [...$('tavolo').children].forEach(e => { e.className = 'carta via entra' + v; });
+        timer = setTimeout(() => { R.raccogli(g); salva(); disegna(); avanti(); }, 350);
+      }, 1000);
+    }, 350);
+    return;
+  }
+  const p = R.turno(g);
+  if (p === 0) { $('msg').textContent = g.tavolo.length ? 'Tocca a te: rispondi a ' + R.SEMI[R.seme(g.tavolo[0])].toLowerCase() : 'Tocca a te: apri la presa'; return; }
+  $('msg').textContent = 'Gioca ' + NOMI[p] + '…';
+  timer = setTimeout(() => { R.gioca(g, R.scegli(g)); salva(); disegna(true); avanti(); }, 700);
+}
+function apri(html, chiudibile) { $('box').innerHTML = html; $('box').scrollTop = 0; $('velo').classList.add('on'); $('velo').dataset.x = chiudibile ? 1 : ''; }
+function chiudi() { $('velo').classList.remove('on'); }
+$('velo').onclick = e => { if (e.target === $('velo') && $('velo').dataset.x) chiudi(); };
+// Tasto Indietro di Android: true se ha chiuso una finestra
+window.indietro = () => { if ($('velo').classList.contains('on') && $('velo').dataset.x) { chiudi(); return true; } return false; };
+
+function menu() {
+  const riga = (k, v) => `<div class="scelta" data-k="${k}">${v.map(([x, t]) => `<button data-v="${x}" class="${opz[k] === x ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  apri(`<h2>Nuova partita</h2><p>Tre giocatori, 13 carte a testa, senza il 4 di spade. Vince chi fa meno punti.</p>
+<h3>Avversari</h3>${riga('livello', [[0, 'Facile'], [1, 'Normale'], [2, 'Difficile']])}
+<h3>Si gioca fino a</h3>${riga('limite', [[21, '21'], [31, '31'], [41, '41']])}
+<button class="vai" id="via">Dai le carte</button>${g && g.fase !== 'finePartita' ? '<button class="vai due" id="ann">Continua questa partita</button>' : ''}`, !!g && g.fase === 'gioco');
+  $('box').querySelectorAll('.scelta button').forEach(b => b.onclick = () => { opz[b.parentNode.dataset.k] = +b.dataset.v; menu(); });
+  $('via').onclick = () => { g = R.nuovaPartita(opz.limite, opz.livello); parti(); };
+  if ($('ann')) $('ann').onclick = () => { chiudi(); if (g.fase !== 'gioco') riepilogo(); };
+}
+function parti() { scelta = null; chiudi(); salva(); disegna(); avanti(); }
+function riepilogo() {
+  const e = g.esito, fine = g.fase === 'finePartita', v = R.vincitori(g);
+  $('msg').textContent = '';
+  const terzi = t => (Math.floor(t / 3) || (t % 3 ? '' : 0)) + ['', '⅓', '⅔'][t % 3];
+  const titolo = !fine ? 'Fine della mano' : v.includes(0) ? (v.length > 1 ? 'Primo a pari merito!' : 'Hai vinto!') : (v.length > 1 ? 'Vincono ' : 'Vince ') + v.map(i => NOMI[i]).join(' e ');
+  apri(`<h2>${titolo}</h2>${e.cappotto ? `<p><b>Cappotto!</b> ${e.ultimo === 0 ? 'Hai' : NOMI[e.ultimo] + ' ha'} preso tutto: 0 punti, 11 agli altri due.</p>` : ''}
+<table><tr><th></th><th>Presi</th><th>Mano</th><th>Totale</th></tr>${[0, 1, 2].map(i => `<tr><td>${NOMI[i]}${i === e.ultimo ? ' (ultima presa)' : ''}</td><td>${terzi(g.presi[i])}</td><td>+${e.punti[i]}</td><td><b>${g.totali[i]}</b></td></tr>`).join('')}</table>
+<p>Le frazioni si perdono; chi fa l'ultima presa segna quanto manca a 11.</p>
+<button class="vai" id="ok">${fine ? 'Nuova partita' : 'Prossima mano'}</button>`, false);
+  $('ok').onclick = () => { if (fine) menu(); else { R.nuovaMano(g); parti(); } };
+}
+$('bNuo').onclick = menu;
+$('bUlt').onclick = () => {
+  const u = g && g.ultima;
+  apri(`<h2>Ultima presa</h2>${u ? `<div class="ult"></div><p>${u.chi === 0 ? 'Hai preso tu.' : 'Ha preso ' + NOMI[u.chi] + '.'}</p>` : '<p>In questa mano non c’è ancora nessuna presa.</p>'}<button class="vai" id="ok">Chiudi</button>`, true);
+  if (u) u.carte.forEach((c, i) => { const d = document.createElement('div'); d.append(carta(c), NOMI[(u.primo + i) % 3]); $('box').querySelector('.ult').append(d); });
+  $('ok').onclick = chiudi;
+};
+$('bReg').onclick = () => {
+  apri(`<h2>Regole</h2><p>Il Rovescino è il tressette a perdere: vince chi fa <b>meno</b> punti.</p><ul>
+<li>Mazzo piacentino da 40 carte; si toglie il 4 di spade e se ne danno 13 a testa.</li>
+<li>Apre chi sta alla destra del mazziere. Si gioca in senso antiorario.</li>
+<li>Bisogna rispondere al seme, se lo si ha. Non c’è briscola e non è obbligatorio superare.</li>
+<li>Prende la carta più alta del seme di apertura: <b>3, 2, Asso, Re, Cavallo, Fante, 7, 6, 5, 4</b>. Chi prende apre la presa dopo.</li>
+<li>L’asso vale 1 punto; 3, 2, Re, Cavallo e Fante valgono ⅓. Le altre niente.</li>
+<li>A fine mano le frazioni si perdono. Chi fa l’ultima presa segna quanto manca a 11.</li>
+<li><b>Cappotto:</b> se uno solo fa tutti gli 11 punti segna 0 e gli altri 11 ciascuno.</li>
+<li>Quando qualcuno arriva al limite scelto la partita finisce: vince il totale più basso.</li></ul>
+<button class="vai" id="ok">Chiudi</button>`, true);
+  $('ok').onclick = chiudi;
+};
+if (g) disegna();
+avanti();
+</script>
+</body>
+</html>
