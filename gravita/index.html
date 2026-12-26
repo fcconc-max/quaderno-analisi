@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gravità di Einstein</title>
+<meta name="claude:search" content="Un tutor a quiz che insegna la relatività generale di Einstein, dalle trasformate di Lorentz ai tensori fino a buchi neri e onde gravitazionali. Rispondi a domande a scelta multipla con aiuti progressivi; se sbagli, l'app scompone il problema in domande più semplici e controlla le basi come matrici, divergenza e rotore. Figure animate accanto alle domande, mappa dei concetti e progressi salvati. Simile a un corso interattivo di fisica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mute:light-dark(#555c6b,#9aa2b2);--red:light-dark(#c1121f,#ff6b6b);--blue:light-dark(#0b4f8a,#7fb6f0);--line:light-dark(#cdd4df,#343c4b);--panel:light-dark(#f3f6fa,#161b24);--pri:#0b4f8a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.katex{font-size:1.06em}
+.m{display:block;overflow-x:auto;overflow-y:hidden;padding:6px 0}
+.bt{min-height:44px;padding:6px 18px;border-radius:22px;border:1px solid var(--blue);background:none}
+.bt.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.bt[disabled]{opacity:.45;cursor:default}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-block:12px}
+header h1{font-size:22px;margin-inline-end:auto}
+main.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px 44px;padding-block:24px 60px;align-items:start}
+.cap{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;margin-bottom:14px}
+.cap h2{font-size:clamp(26px,4vw,36px);margin-inline-end:auto}
+.cap span{color:var(--mute);font-size:15px}
+.motivo{color:var(--blue);margin:0 0 10px}
+.dom{font-size:20px;line-height:1.5;margin:0 0 18px;outline:0}
+#opz{display:grid;gap:10px}
+#opz button{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;text-align:start;min-height:54px;padding:10px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#opz button>span{overflow-x:auto;overflow-y:hidden;padding-block:3px}
+#opz button>b{color:var(--mute);font-weight:600}
+#opz button:hover:not([disabled]){border-color:var(--blue)}
+#opz button[disabled]{cursor:default;opacity:.6}
+#opz button.si{opacity:1;border:2px solid var(--blue)}
+#opz button.no{opacity:1;border:2px dashed var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#aiuti{margin:16px 0 0;padding-inline-start:1.3em}
+#aiuti li{margin-bottom:8px}#aiuti li::marker{color:var(--red);font-weight:600}
+.esito{margin-top:18px;padding:16px 18px;border-radius:14px;background:var(--panel)}
+.esito h3{font-size:19px;margin-bottom:6px;color:var(--blue)}
+.esito p{margin:0 0 12px}
+.lez{padding:18px;border-radius:14px;background:var(--panel);margin-bottom:20px}
+.lez h3{font-size:20px;margin-bottom:8px}.lez p{margin:0}
+#figbox svg{display:block;width:100%;height:auto;background:var(--panel);border-radius:14px;font-family:Literata,Georgia,serif}
+#figbox p{color:var(--mute);font-size:15px;margin:10px 0}
+.cur{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:16px}
+.cur label{flex:none}.cur output{min-width:6em}
+input[type=range]{flex:1 1 140px;height:44px;accent-color:var(--blue)}
+.liv{display:grid;gap:8px;margin-top:20px;font-size:15px}
+.liv div{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:10px}
+.liv i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.liv i b{display:block;height:100%;background:var(--blue);transition:width .4s}
+dialog{width:min(820px,100vw);max-height:92vh;margin:auto;padding:0;border:0;border-radius:16px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.dh{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.dh h3{font-size:21px;margin-inline-end:auto}
+.x{width:44px;height:44px;border:0;background:none;font-size:26px}
+.db{padding:18px}
+.db h4{font-size:18px;margin:18px 0 8px}.db h4:first-of-type{margin-top:8px}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:8px}
+.map button{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:start;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.map button small{color:var(--mute);font-size:14px;flex:none}
+.map .ok{border-color:var(--blue)}.map .ok small{color:var(--blue)}
+.map .ora{border:2px solid var(--red)}
+@media(max-width:860px){main.wrap{grid-template-columns:minmax(0,1fr);padding-top:18px}.dom{font-size:19px;margin-bottom:14px}#figbox{margin-bottom:18px}#figbox svg{max-height:250px}#figbox p{margin:8px 0 4px;font-size:14px}}
+@media(max-width:460px){header h1{font-size:19px}#conto{font-size:15px}header .bt{padding-inline:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Gravità di Einstein</h1>
+  <span id="conto"></span>
+  <button class="bt" id="bmappa">Mappa</button>
+</div></header>
+<main class="wrap">
+  <section>
+    <div class="cap"><h2 id="nome">Caricamento…</h2><span id="parte"></span></div>
+    <div id="lez" class="lez" hidden></div>
+    <div id="quiz" hidden>
+      <p class="motivo" id="motivo"></p>
+      <div class="dom" id="dom" tabindex="-1"></div>
+      <div id="opz"></div>
+      <ol id="aiuti"></ol>
+      <div class="ctl" id="ctl">
+        <button class="bt" id="aiuto">Aiuto</button>
+        <button class="bt" id="boh">Non lo so ancora</button>
+      </div>
+      <div class="esito" id="esito" aria-live="polite" hidden></div>
+    </div>
+    <div class="ctl" id="cavanti" hidden><button class="bt pri" id="avanti">Avanti</button></div>
+  </section>
+  <aside id="lato">
+    <div id="figbox">
+    <svg id="fig" viewBox="0 0 400 280" role="img" aria-labelledby="figcap"></svg>
+    <p id="figcap"></p>
+    <div class="cur" id="cur" hidden><label for="k" id="kn"></label><input type="range" id="k"><output for="k" id="kv"></output></div>
+    <button class="bt" id="ferma" hidden>Ferma</button>
+    </div>
+    <div class="liv">
+      <div>Idea fisica<i><b id="li"></b></i></div>
+      <div>Matematica<i><b id="lm"></b></i></div>
+    </div>
+  </aside>
+</main>
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="dh"><h3 id="dt">Mappa dei concetti</h3><button class="x" id="chiudi" aria-label="Chiudi">×</button></div>
+  <div class="db">
+    <p style="margin:0">Il percorso avanza da solo. Se vuoi, tocca un concetto per andarci subito.</p>
+    <div id="mappa"></div>
+    <div class="ctl" style="margin-top:28px"><button class="bt" id="azzera">Ricomincia da zero</button></div>
+  </div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="concetti-0.js"></script>
+<script src="concetti-1.js"></script>
+<script src="concetti-2.js"></script>
+<script src="concetti-3.js"></script>
+<script src="concetti-4.js"></script>
+<script src="concetti-5.js"></script>
+<script src="motore.js"></script>
+<script src="figure.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const tex=(s,d)=>{try{return katex.renderToString(s,{displayMode:!!d,throwOnError:false})}catch(e){return esc(s)}};
+// testo -> HTML: formule $...$ e $$...$$, **grassetto**, *corsivo*
+const rich=s=>s.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/).map(p=>p.startsWith('$$')?'<span class="m">'+tex(p.slice(2,-2),1)+'</span>':p.startsWith('$')?tex(p.slice(1,-1)):esc(p).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>')).join('');
+
+// ---- stato e salvataggio: nel browser e, se la pagina è pubblicata su Claude, anche nell'account
+const CH='gravita-v1';
+const valido=d=>d&&d.v===1&&d.c&&conc(d.attuale)&&(!d.q||conc(d.q.ref[0]));
+let S=statoNuovo(),doc=null,inScrittura=false,sporco=false;
+try{const d=JSON.parse(localStorage.getItem(CH));if(valido(d))S=d;else S.epoca=0}catch(e){S.epoca=0}
+async function remoto(){
+  if(!doc)return;if(inScrittura){sporco=true;return}
+  inScrittura=true;
+  do{sporco=false;try{await doc.set({json:JSON.stringify(S)})}catch(e){}}while(sporco);
+  inScrittura=false;
+}
+function salva(){try{localStorage.setItem(CH,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>S);remoto()}
+async function collega(){
+  try{
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const r=db.doc('data/users/'+id+'/progressi'),s=await r.get();
+    if(s.metadata?.fromCache)return;
+    doc=r;
+    const d=s.exists?JSON.parse(s.data().json):null;
+    if(valido(d)&&(d.epoca>S.epoca||d.epoca===S.epoca&&d.n>S.n)){S=d;try{localStorage.setItem(CH,JSON.stringify(S))}catch(e){}inizio()}
+    else if(S.n)remoto();
+  }catch(e){}
+}
+
+// ---- figura
+let F=null,k=0,t0=0,tf=0,ferma=matchMedia('(prefers-reduced-motion:reduce)').matches,vecchia='';
+function figura(id){
+  const n=FIG[id];if(n===vecchia)return;vecchia=n;F=FIGURE[n];t0=performance.now();tf=ferma?1.2:0;
+  $('figcap').textContent=F.cap;$('cur').hidden=!F.par;$('ferma').hidden=!F.anima;$('ferma').textContent=ferma?'Avvia':'Ferma';
+  if(F.par){const [nome,a,b,s,v]=F.par,r=$('k');$('kn').textContent=nome;r.min=a;r.max=b;r.step=s;r.value=v;k=+r.value;$('kv').textContent=F.par[5](k)}
+  disegna();
+}
+const disegna=()=>{$('fig').innerHTML=F.dis(tf,k)};
+$('k').addEventListener('input',e=>{k=+e.target.value;$('kv').textContent=F.par[5](k);disegna()});
+$('ferma').addEventListener('click',()=>{ferma=!ferma;t0=performance.now()-tf*1000;$('ferma').textContent=ferma?'Avvia':'Ferma'});
+// sul telefono la figura sta tra la domanda e le risposte, sullo schermo largo a lato
+const stretto=matchMedia('(max-width:860px)');
+const colloca=()=>stretto.matches?$('dom').after($('figbox')):$('lato').prepend($('figbox'));
+stretto.addEventListener('change',colloca);colloca();
+function giro(ora){if(F&&F.anima&&!ferma){tf=Math.max(0,(ora-t0)/1000);disegna()}requestAnimationFrame(giro)}
+
+// ---- vista
+const spiega=(id,titolo)=>{const c=conc(id);return`<h3>${titolo}</h3><span class="m">${tex(c.f,1)}</span><p>${rich(c.lez)}</p>`};
+function mostra(fuoco){
+  const q=S.q,id=S.scheda||(q?q.ref[0]:S.attuale),c=conc(id),s=sc(S,id);
+  $('nome').textContent=S.fine?'Percorso completato':c.nome;$('parte').textContent=S.fine?'':PARTI[c.parte];
+  $('conto').textContent=CONCETTI.filter(x=>sc(S,x.id).ok).length+' di '+CONCETTI.length+' concetti';
+  figura(id);
+  const pc=(p,o)=>Math.round(Math.min(1,p/o)*100)+'%';
+  $('li').style.width=pc(s.pi,SOGLIA.i);$('lm').style.width=pc(s.pm,SOGLIA.m);
+  $('lez').hidden=!(S.scheda||S.fine||q&&q.lezione);
+  if(S.fine)$('lez').innerHTML='<h3>Hai attraversato tutta la teoria</h3><p>Dal vagone di Einstein alle onde gravitazionali, passando per la matematica che le regge. Dalla mappa puoi riaprire qualunque concetto: i calcoli avranno numeri nuovi.</p>';
+  else if(S.scheda)$('lez').innerHTML=spiega(id,'Concetto acquisito. Ecco il quadro completo');
+  else if(q&&q.lezione)$('lez').innerHTML=spiega(q.lezione,'Spiegazione: '+conc(q.lezione).nome);
+  $('quiz').hidden=!q||!!S.scheda||!!S.fine;
+  $('cavanti').hidden=!!S.fine;
+  if(S.scheda){$('avanti').textContent='Concetto successivo';if(fuoco)scrollTo({top:0});return}
+  if(!q)return;
+  const fatto=q.scelta!==null,ok=fatto&&q.scelta>=0&&!!q.o[q.scelta].ok;
+  $('motivo').textContent=q.motivo||'';$('dom').innerHTML=rich(q.t);
+  $('opz').innerHTML=q.o.map((o,i)=>`<button data-i="${i}" ${fatto?'disabled':''} class="${fatto&&i===q.scelta?(ok?'si':'no'):''}"><b>${'ABCD'[i]}</b><span>${rich(o.x)}</span></button>`).join('');
+  $('aiuti').innerHTML=q.a.slice(0,q.aiuti).map(a=>`<li>${rich(a)}</li>`).join('');
+  $('ctl').hidden=fatto;$('cavanti').hidden=!fatto;$('esito').hidden=!fatto;
+  $('aiuto').disabled=q.aiuti>=q.a.length;$('aiuto').textContent=q.aiuti?`Altro aiuto (${q.aiuti} di ${q.a.length})`:'Aiuto';
+  if(fatto){
+    $('esito').innerHTML=ok?`<h3>Esatto</h3><p style="margin:0">${rich(q.p)}</p>`:q.scelta<0?'<h3>Va bene così</h3><p style="margin:0">Scomponiamo il problema in un passo più piccolo.</p>':`<h3>Seguiamo questa idea</h3><p style="margin:0">${rich(q.o[q.scelta].sp)}</p>`;
+    $('avanti').textContent=ok?'Avanti':'Proviamo da un altro lato';
+  }
+  if(fuoco)scrollTo({top:0});
+}
+function risposta(i){if(!S.q||S.q.scelta!==null)return;rispondi(S,i);salva();mostra();$('avanti').focus({preventScroll:true});$('esito').scrollIntoView({block:'nearest'})}
+$('opz').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)risposta(+b.dataset.i)});
+$('boh').addEventListener('click',()=>risposta(-1));
+$('aiuto').addEventListener('click',()=>{S.q.aiuti++;salva();mostra()});
+$('avanti').addEventListener('click',()=>{S.scheda?avanti(S):prossima(S);salva();mostra(1);if(S.q&&!S.scheda)$('dom').focus({preventScroll:true})});
+
+function mappa(){
+  $('mappa').innerHTML=PARTI.map((p,i)=>`<h4>${p}</h4><div class="map">`+CONCETTI.filter(c=>c.parte===i).map(c=>{const s=sc(S,c.id),v=Object.keys(s.visti).length;return`<button data-c="${c.id}" class="${s.ok?'ok':''} ${c.id===S.attuale?'ora':''}"><span>${c.nome}</span><small>${s.ok?'acquisito':v?Math.round(Math.min(1,(s.pi/SOGLIA.i+s.pm/SOGLIA.m)/2)*100)+'%':''}</small></button>`}).join('')+'</div>').join('');
+  $('azzera').textContent='Ricomincia da zero';
+}
+$('bmappa').addEventListener('click',()=>{mappa();$('dlg').showModal()});
+$('chiudi').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('mappa').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;apri(S,b.dataset.c);salva();$('dlg').close();mostra(1)});
+let conferma=0;
+$('azzera').addEventListener('click',()=>{
+  if(Date.now()-conferma>5000){conferma=Date.now();$('azzera').textContent='Tocca ancora per cancellare tutti i progressi';return}
+  conferma=0;S=statoNuovo();$('dlg').close();inizio();
+});
+function inizio(){if(!S.q&&!S.scheda&&!S.fine)vai(S,S.attuale,'Cominciamo. Rispondi con calma: gli aiuti sono a tua disposizione.');salva();mostra(1)}
+inizio();requestAnimationFrame(giro);
+if(window.claude?.use)collega();
+}
+</script>
+</body>
+</html>
