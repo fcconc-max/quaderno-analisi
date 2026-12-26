@@ -16,14 +16,18 @@ header h1{font:700 20px Georgia,serif;flex:1;color:#f7cf6b}
 header button{min-height:44px;padding:0 10px;border-radius:10px;font-size:15px}
 header button:active{background:#0004}
 .avv{display:flex;justify-content:space-between;margin-top:4px}
-.g{background:#0b2a1dcc;border:2px solid transparent;border-radius:12px;padding:6px 12px;min-width:42%}
+.g{background:#0b2a1dcc;border:2px solid transparent;border-radius:12px;padding:6px 10px;min-width:47%}
 .g.t{border-color:#f7cf6b}
-.g b{display:block;font-size:16px}.g span{font-size:14px;color:#cfe3d4}
+.g b{display:block;font-size:16px}.g span{font-size:14px;white-space:nowrap;color:#cfe3d4}
 .g strong{float:right;font:700 24px/1 Georgia,serif;color:#f7cf6b;margin-left:10px}
 #sx{text-align:left}
-#tavolo{flex:1;position:relative;min-height:170px}
+.dorsi{display:flex;justify-content:space-between;height:calc(var(--W)*.115);margin-top:6px}
+.dorsi div{display:flex;width:42%}.dorsi div+div{justify-content:flex-end}
+.dorsi img{height:100%;width:auto;aspect-ratio:240/440;border-radius:2px;margin-right:calc(var(--W)*-.036);box-shadow:-1px 0 2px #0008}
+.dorsi div+div img{margin:0 0 0 calc(var(--W)*-.036)}
+#tavolo{flex:1;position:relative;min-height:130px}
 .carta{width:var(--c);aspect-ratio:100/184;border-radius:6%/3.5%;box-shadow:0 2px 5px #0007;display:block;padding:0;flex:none;overflow:hidden;background:#fffdf5}
-.carta svg{display:block;width:100%;height:100%}
+.carta img{display:block;width:100%;height:100%}
 #tavolo .carta{position:absolute;left:50%;top:50%;width:calc(var(--W)*.215);translate:-50% -50%;transition:transform .35s,opacity .35s}
 .p0{transform:translateY(22%)}.p1{transform:translate(105%,-18%) rotate(5deg)}.p2{transform:translate(-105%,-18%) rotate(-5deg)}
 .entra0{transform:translateY(150%)}.entra1{transform:translate(200%,-140%)}.entra2{transform:translate(-200%,-140%)}
@@ -60,6 +64,7 @@ button:focus-visible{outline:3px solid #f7cf6b}
 <div id="app">
   <header><h1>Rovescino</h1><button id="bUlt">Ultima</button><button id="bReg">Regole</button><button id="bNuo">Nuova</button></header>
   <div class="avv"><div class="g" id="g2"></div><div class="g" id="g1"></div></div>
+  <div class="dorsi" aria-hidden="true"><div id="d2"></div><div id="d1"></div></div>
   <div id="tavolo"></div>
   <div id="msg" aria-live="polite"></div>
   <div class="g" id="io"></div>
@@ -78,7 +83,7 @@ try { const d = JSON.parse(localStorage.getItem(CHIAVE)); if (d) { g = d.g; opz 
 
 function carta(c, tag = 'div') {
   const e = document.createElement(tag);
-  e.className = 'carta'; e.innerHTML = cartaSVG(c); e.setAttribute('aria-label', R.nome(c)); e.dataset.c = c;
+  e.className = 'carta'; e.innerHTML = immagineCarta(c); e.setAttribute('aria-label', R.nome(c)); e.dataset.c = c;
   if (tag === 'div') e.setAttribute('role', 'img');
   return e;
 }
@@ -88,6 +93,7 @@ function disegna(entra) {
     $(id).className = 'g' + (t === p ? ' t' : '');
     $(id).innerHTML = `<strong>${g.totali[p]}</strong><b>${NOMI[p]}</b><span>Prese ${g.prese[p]}${g.mazziere === p ? ' · mazziere' : ''}</span>`;
   });
+  [1, 2].forEach(p => { $('d' + p).innerHTML = immagineCarta('dorso').repeat(g.mani[p].length); });
   const tav = $('tavolo'); tav.textContent = '';
   g.tavolo.forEach((c, i) => {
     const p = (g.primo + i) % 3, e = carta(c);

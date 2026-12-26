@@ -6,7 +6,7 @@ Apri `index.html` in un browser. I contenuti sono in `data.js`: per aggiungere u
 
 ## Rovescino
 
-Gioco di carte (tressette a perdere) per 3 giocatori con carte in stile piacentino, contro due avversari del telefono.
+Gioco di carte (tressette a perdere) per 3 giocatori con carte piacentine, contro due avversari del telefono.
 
 - App Android pronta: `rovescino/rovescino.apk`
 - Nel browser: `./avvia.sh`, poi http://localhost:8080/rovescino/app/
